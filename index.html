@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Request</title>
+<style>
+:root { color-scheme: light; color: #172e37; background: #eaf3f1; font: 16px system-ui, sans-serif; }
+main { margin: 3rem auto; max-width: 46rem; background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 1rem 3rem #25494714; }
+h1 { margin: 0 0 1.5rem; font-size: clamp(1.7rem, 3vw, 2.5rem); letter-spacing: -.04em; }
+label { display: block; margin: .75rem 0; }
+input, select, button { font: inherit; margin: .25rem; padding: .5rem; }
+button { border: 0; border-radius: .35rem; background: #155856; color: white; cursor: pointer; }
+button:focus-visible { outline: 3px solid #eb982e; }
+output, pre { display: block; padding: .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+@media (max-width: 38rem) { main { margin: .5rem; padding: 1rem; } }
+
+</style>
+</head>
+<body>
+<main>
+<h1>Delivery Request</h1>
+<form id="request">
+<label for="mode">Fulfillment</label>
+<select id="mode" name="mode">
+  <option value="courier">Courier</option>
+  <option value="pickup">Pickup</option>
+</select>
+<label id="courier-field">Street address <input id="address" name="address" required></label>
+<label id="pickup-field" hidden>Pickup point
+  <select id="point" name="pickup_point" required disabled>
+    <option value="">Select a pickup point</option>
+    <option value="north">North counter</option>
+    <option value="south">South counter</option>
+  </select>
+</label>
+<button id="submit" type="submit">Prepare request</button>
+</form>
+<output id="result" aria-live="polite"></output>
+</main>
+<script>
+const form = document.getElementById("request");
+const fields = [document.getElementById("courier-field"), document.getElementById("pickup-field")];
+const mode = document.getElementById("mode");
+mode.addEventListener("change", () => {
+    const isPickup = mode.value === "pickup";
+    fields.forEach((field, index) => {
+        const inactive = (index === 1) !== isPickup;
+        field.hidden = inactive;
+        field.querySelector("[name]").disabled = inactive;
+    });
+    document.getElementById("result").textContent = "";
+});
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    document.getElementById("result").textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
+});
+</script>
+</body>
+</html>
